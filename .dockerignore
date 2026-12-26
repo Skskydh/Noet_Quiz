@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+data/
+docs/reports/
+models/qg_bank.sqlite*
+node_modules/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
