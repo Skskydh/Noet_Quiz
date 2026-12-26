@@ -1,0 +1,191 @@
+{
+  "dataset": {
+    "name": "SQuAD v2.0 Bahasa Indonesia",
+    "source": "Google Drive (dev-v2.0.json, test_squad_dataset.json, train-v2.0.json)",
+    "total_qas": 142173,
+    "total_answerable": 92746,
+    "total_impossible": 49427,
+    "train_qas": 103237,
+    "dev_qas": 27078,
+    "test_qas": 11858,
+    "train_answerable": 68600,
+    "dev_answerable": 18218,
+    "test_answerable": 5928,
+    "unique_topics": 477,
+    "removed_leakage_topics": 89,
+    "split_strategy": "Article-grouped zero-leakage split: train=80% train-v2.0 (354 artikel), val=20% train-v2.0 (88 artikel), unseen_test=official dev-v2.0 (35 artikel). Audit menemukan 89/89 topik di test_squad_dataset.json tumpang tindih dengan train-v2.0.json sehingga dikeluarkan dari evaluasi akhir.",
+    "idi_thresholds": {
+      "q33": -0.3461,
+      "q67": 0.2604
+    },
+    "wh_distribution": {
+      "Apa": 50327,
+      "Kapan": 12098,
+      "Siapa": 10094,
+      "Berapa": 9908,
+      "Di mana": 4398,
+      "Bagaimana": 2659,
+      "Lainnya": 1811,
+      "Mengapa": 1451
+    },
+    "bloom_distribution": {
+      "C1-Mengingat": 58988,
+      "C2-Memahami": 21223,
+      "C3-Menerapkan": 9062,
+      "C4-Menganalisis": 3473
+    }
+  },
+  "bank": {
+    "bank_questions": 43929,
+    "bank_topics": 475,
+    "bank_easy": 14222,
+    "bank_medium": 15273,
+    "bank_hard": 14434
+  },
+  "difficulty_models": [
+    {
+      "name": "TF-IDF\n(Text Baseline)",
+      "dev_accuracy": 0.4939,
+      "dev_macro_f1": 0.49,
+      "test_accuracy": 0.5197,
+      "test_macro_f1": 0.5071
+    },
+    {
+      "name": "Linguistic\n(HistGBM)",
+      "dev_accuracy": 0.9385,
+      "dev_macro_f1": 0.939,
+      "test_accuracy": 0.9389,
+      "test_macro_f1": 0.9383
+    },
+    {
+      "name": "Hybrid NLP+Ling\n(LogReg)",
+      "dev_accuracy": 0.9796,
+      "dev_macro_f1": 0.9797,
+      "test_accuracy": 0.9821,
+      "test_macro_f1": 0.9816,
+      "cv5_macro_f1_mean": 0.9758,
+      "cv5_macro_f1_std": 0.0013
+    }
+  ],
+  "best_difficulty_model": {
+    "name": "Hybrid TF-IDF + Linguistic Features (LogisticRegression)",
+    "test_accuracy": 0.9821,
+    "test_macro_f1": 0.9816,
+    "dev_accuracy": 0.9796,
+    "dev_macro_f1": 0.9797,
+    "cv5_macro_f1_mean": 0.9758,
+    "cv5_macro_f1_std": 0.0013,
+    "confusion_matrix_test": [
+      [
+        1677,
+        31,
+        0
+      ],
+      [
+        25,
+        1830,
+        28
+      ],
+      [
+        0,
+        22,
+        2315
+      ]
+    ],
+    "classification_report_test": {
+      "mudah": {
+        "precision": 0.9853,
+        "recall": 0.9819,
+        "f1-score": 0.9836,
+        "support": 1708.0
+      },
+      "sedang": {
+        "precision": 0.9719,
+        "recall": 0.9719,
+        "f1-score": 0.9719,
+        "support": 1883.0
+      },
+      "sulit": {
+        "precision": 0.988,
+        "recall": 0.9906,
+        "f1-score": 0.9893,
+        "support": 2337.0
+      },
+      "accuracy": 0.9821,
+      "macro avg": {
+        "precision": 0.9817,
+        "recall": 0.9814,
+        "f1-score": 0.9816,
+        "support": 5928.0
+      },
+      "weighted avg": {
+        "precision": 0.9821,
+        "recall": 0.9821,
+        "f1-score": 0.9821,
+        "support": 5928.0
+      }
+    },
+    "top_linguistic_features": [
+      {
+        "feature": "overlap_q_ctx",
+        "importance": 9.87
+      },
+      {
+        "feature": "overlap_q_ans_sent",
+        "importance": 8.2197
+      },
+      {
+        "feature": "a_len_words",
+        "importance": 5.3659
+      },
+      {
+        "feature": "ctx_len_words",
+        "importance": 5.2632
+      },
+      {
+        "feature": "ctx_avg_sent",
+        "importance": 4.6109
+      },
+      {
+        "feature": "hard_cue_cnt",
+        "importance": 4.3995
+      },
+      {
+        "feature": "ctx_long_ratio",
+        "importance": 3.9283
+      },
+      {
+        "feature": "q_long_ratio",
+        "importance": 3.8542
+      },
+      {
+        "feature": "idf_rarity",
+        "importance": 3.3756
+      },
+      {
+        "feature": "q_len_words",
+        "importance": 3.2108
+      }
+    ]
+  },
+  "answerability_model": {
+    "model": "HistGradientBoostingClassifier (Answerability)",
+    "dev_accuracy": 0.6794,
+    "dev_macro_f1": 0.497,
+    "dev_roc_auc": 0.6222,
+    "test_accuracy": 0.5326,
+    "test_macro_f1": 0.4372,
+    "test_roc_auc": 0.6084,
+    "confusion_matrix_dev": [
+      [
+        17352,
+        866
+      ],
+      [
+        7815,
+        1045
+      ]
+    ]
+  },
+  "training_time_sec": 124.37
+}

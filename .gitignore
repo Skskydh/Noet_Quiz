@@ -1,0 +1,46 @@
+# Secrets & local runtime config (NEVER commit!)
+.env
+.env.*
+!.env.example
+data/.secret_key
+data/llm_settings.json
+data/app.db
+data/app.db-shm
+data/app.db-wal
+
+# Large datasets & generated SQLite bank (regenerate via ml/ scripts or Git LFS)
+data/raw/
+data/processed/
+models/qg_bank.sqlite
+models/qg_bank.sqlite-*
+
+# Frontend dependencies & build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# OS, editor & Office temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+~$*.docx
+~$*.xlsx
+.vscode/
+.idea/
+
+# QA report documents (kept locally)
+docs/reports/
