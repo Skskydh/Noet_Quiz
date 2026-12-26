@@ -41,3 +41,6 @@ desktop.ini
 ~$*.xlsx
 .vscode/
 .idea/
+
+# Keep QA PDF report only (ignore leftover Word files)
+docs/reports/*.docx

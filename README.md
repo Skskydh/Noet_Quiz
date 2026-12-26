@@ -74,8 +74,7 @@ Aplikasi telah melewati dua siklus pengujian fungsional yang didokumentasikan le
 | **QA Part 1** | `39 / 42` (`92,9%`) | Ditemukan 5 perbaikan (`QA-01` s.d. `QA-05`): tombol *Ganti Materi*, validasi panjang sandi di klien, ikon menu desktop, render tabel Markdown HTML, dan pembersihan tanda pisah panjang. |
 | **QA Part 2 (Pasca-Perbaikan)** | **`42 / 42` (`100%`)** | Seluruh 5 perbaikan berstatus **Pass**, `0` *console error*, dan `0` respons HTTP `4xx/5xx` saat pengujian. |
 
-- 📄 [Laporan Pengujian QA Part 1 (`LAPORAN_PENGUJIAN_QA_NOET.docx`)](docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx)
-- 📄 [Laporan Pengujian QA Part 2 (`LAPORAN_PENGUJIAN_QA_NOET_PART2.docx`)](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx)
+- 📄 [Laporan Pengujian QA Part 2 (`LAPORAN_PENGUJIAN_QA_NOET_PART2.pdf`)](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.pdf)
 - 🗄️ [Entity Relationship Diagram Basis Data (`ERD_NOET.png`)](docs/assets/ERD_NOET.png)
 
 ---
@@ -147,7 +146,7 @@ Aplikasi telah melewati dua siklus pengujian fungsional yang didokumentasikan le
 │   └── plots/                  # Grafik evaluasi model
 ├── docs/
 │   ├── assets/ERD_NOET.png     # Diagram ERD basis data SQLite (notasi Crow's Foot)
-│   ├── reports/                # Laporan Pengujian QA Part 1 & Part 2
+│   ├── reports/                # Laporan Pengujian QA Part 2 (PDF)
 │   ├── GITHUB_SETUP.md         # Panduan manajemen repositori GitHub
 │   ├── MASCOT_BRAND_GUIDE.md
 │   ├── MODEL_TRAINING_REPORT.md
@@ -222,5 +221,4 @@ python ml/train_indot5_qg.py --model Wikidepia/IndoT5-base --epochs 3
 - [`docs/MODEL_TRAINING_REPORT.md`](docs/MODEL_TRAINING_REPORT.md) — Laporan pelatihan & evaluasi NLP
 - [`docs/MASCOT_BRAND_GUIDE.md`](docs/MASCOT_BRAND_GUIDE.md) — Panduan maskot & identitas visual
 - [`docs/assets/ERD_NOET.png`](docs/assets/ERD_NOET.png) — Entity Relationship Diagram SQLite (Crow's Foot)
-- [`docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx`](docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx) — Laporan Pengujian QA Part 1
-- [`docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx`](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx) — Laporan Pengujian QA Part 2
+- [`docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.pdf`](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.pdf) — Laporan Pengujian QA Part 2
