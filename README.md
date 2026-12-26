@@ -1,31 +1,98 @@
-# Noet — Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix
+# Noet — Teman Belajar & Generator Kuis Adaptif Berbasis Personalization Matrix
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Starlette](https://img.shields.io/badge/Backend-Starlette%20ASGI-009688)
 ![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Build-Vite%206-646CFF?logo=vite&logoColor=white)
+![QA](https://img.shields.io/badge/QA%20Regression-42%2F42%20(100%25)-22C55E)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Aplikasi chatbot edukasi adaptif untuk Tugas Akhir **"Pengembangan Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix untuk Penyesuaian Tingkat Kesulitan Real-Time"**, dibangun dengan pendekatan *hybrid* antara **model NLP lokal terlatih (SQuAD v2.0 Bahasa Indonesia)** dan **failover multi-provider LLM** yang berjalan aman di sisi backend.
+**Noet** adalah aplikasi web chatbot edukasi adaptif yang dikembangkan sebagai bagian dari Tugas Akhir Program Studi **Teknik Informatika, Fakultas Sains dan Teknologi, UIN Sunan Gunung Djati Bandung** dengan judul:
+
+> *"Pengembangan Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix untuk Penyesuaian Tingkat Kesulitan Real-Time"*
+
+Kalau diibaratkan sebagai teman belajar, Noet bukan sekadar aplikasi kuis biasa yang melempar pertanyaan acak. Kamu bisa mengunggah catatan kuliah (`.pdf`, `.docx`, `.txt`, `.md`, bahkan foto catatan), berdiskusi dulu untuk memahami konsep atau meminta tabel perbandingan, lalu mengerjakan kuis pilihan ganda yang tingkat kesulitannya ikut menyesuaikan kemampuanmu. Setelah selesai, Noet tidak hanya memberi tahu *benar* atau *salah*, tetapi juga menjelaskan **kenapa** jawabanmu kurang tepat dan bagian mana yang sebaiknya diulang.
 
 ---
 
-## ✨ Fitur Utama
+## 🧠 Cara Kerja Sistem (Arsitektur Hybrid — Penting Buat Diskusi Teknis & Sidang)
 
-- **Chatbot Belajar Bilingual (Indonesia & English):** Memahami perintah natural (membuat latihan, merangkum materi, menyusun tabel perbandingan Markdown, mengubah bahasa, atau tes ulang).
-- **Upload Materi Tanpa Auto-Kirim:** Mendukung `.pdf`, `.docx`, `.txt`, `.md`, serta gambar (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`) dengan pratinjau langsung di kolom input sebelum dikirim.
-- **Kuis Pilihan Ganda Adaptif (Gaya Quizizz):** Jumlah soal fleksibel (sesuai permintaan pengguna atau estimasi panjang materi), skor `/100`, tanpa hint, plus tombol **Tes Lagi (Diacak)** yang memprioritaskan konsep yang masih keliru.
-- **Pop-Up Pembahasan Interaktif:** Klik nomor soal pada ringkasan hasil untuk membuka modal pembahasan berisi alasan jawaban kurang tepat, penjelasan jawaban benar, dan poin pengingat singkat (ter-cache di SQLite).
-- **Live Step Rendering Kontekstual:** Menampilkan status proses yang sesuai konteks permintaan (*Memproses file*, *Menyusun tabel*, *Menyiapkan penjelasan*, *Menyusun latihan*, atau *Menyiapkan tes ulang*).
-- **Personalization Matrix Real-Time:** Memperbarui skor kemampuan `θ` (IRT/Elo hybrid), akurasi per tingkat kesulitan (*Mudah / Sedang / Sulit*), *streak*, serta rekomendasi topik di halaman **Perkembangan & Matrix**.
-- **Autentikasi Aman & Histori Persisten:** Register/Login menggunakan PBKDF2-HMAC-SHA256 + token HMAC-SHA256 (`JWT`-compatible), lengkap dengan histori percakapan tersimpan per akun di SQLite (`WAL` mode).
-- **Failover LLM Otomatis & Aman:** Urutan otomatis `Groq → Gemini → xAI Grok → OpenAI` menggunakan client pooling *keep-alive*. API key hanya dibaca dari `.env` di backend dan **tidak pernah dikirim ke browser**.
+Salah satu pertanyaan yang paling sering muncul dari mahasiswa Teknik Informatika saat melihat proyek seperti ini adalah: *"Apakah aplikasi ini melakukan training setiap kali user upload PDF, atau sepenuhnya memakai LLM?"*
+
+Jawabannya: **Noet menggunakan arsitektur *hybrid*** yang membagi tugas ke **tiga lapisan** berbeda agar tetap akurat, cepat, dan masuk akal secara komputasi:
+
+### 1. Model NLP Lokal yang Benar-Benar Di-training Sendiri (Offline Training)
+Proses pelatihan dilakukan **satu kali secara offline** menggunakan skrip [`ml/preprocess_and_train.py`](ml/preprocess_and_train.py) pada dataset **SQuAD v2.0 Bahasa Indonesia (142.173 pasangan tanya-jawab)** dengan pembagian data berbasis artikel (*article-grouped split*) agar tidak terjadi kebocoran data (*zero-leakage*). Hasilnya berupa tiga artefak model lokal di folder `models/`:
+
+- **`difficulty_model.joblib` (Hybrid TF-IDF + Fitur Linguistik, `LogisticRegression`)** — mengklasifikasikan tingkat kesulitan sebuah soal ke dalam tiga kelas (*Mudah*, *Sedang*, *Sulit*) berdasarkan struktur kata, kompleksitas kalimat, serta tipe pertanyaan.
+- **`answerability_model.joblib` (`HistGradientBoostingClassifier`)** — menilai apakah sebuah pertanyaan layak dan memiliki jawaban eksplisit di dalam konteks bacaan.
+- **`topic_retriever.joblib` (TF-IDF Retriever)** — mencocokkan topik pilihan pengguna dengan bank soal terkurasi **`qg_bank.sqlite`** berisi **43.929 soal** dari **475 topik**.
+
+> **Catatan teknis:** Saat pengguna mengunggah file PDF atau catatan baru, aplikasi **tidak melatih ulang bobot model dari nol**, karena proses tersebut lambat dan mahal secara komputasi.
+
+### 2. Pretrained LLM via API (Inference, Tanpa Training Ulang Bobot)
+Untuk menghasilkan pertanyaan yang luwes, memahami konteks dokumen panjang, dan memberi penjelasan layaknya tutor, [`ml/llm_qg.py`](ml/llm_qg.py) memanggil **pretrained Large Language Model (LLM)** lewat API dengan skema *prompt engineering* terstruktur dan **failover otomatis** (`Groq → Gemini → xAI Grok → OpenAI`):
+
+- Membuat soal pilihan ganda kontekstual (bilingual **Bahasa Indonesia & English**) dari materi pengguna.
+- Menjawab pertanyaan bebas, membuat rangkuman, atau menyusun **tabel perbandingan Markdown** lengkap dengan *guardrail* agar kunci jawaban tidak bocor selama kuis sedang aktif.
+- Menyusun **pop-up pembahasan detail** (alasan jawaban kurang tepat, alasan jawaban benar, serta poin pengingat singkat), lalu menyimpannya sebagai cache di kolom `answers_json` SQLite agar pembukaan ulang terasa instan.
+- Menggunakan *thread-safe client pooling* supaya koneksi HTTP *keep-alive* dipakai ulang, serta tetap memiliki **fallback ekstraksi konsep lokal** ([`ml/concept_qg.py`](ml/concept_qg.py)) apabila semua API sedang tidak tersedia.
+
+> **Keamanan kredensial:** Seluruh API key hanya disimpan di berkas `.env` pada sisi server dan **tidak pernah dikirim ke browser maupun diunggah ke GitHub**.
+
+### 3. Personalization Matrix (Adaptasi Real-Time, Bukan Retraining)
+Di balik layar, [`ml/personalization.py`](ml/personalization.py) menjalankan pembaruan profil belajar pengguna secara real-time menggunakan rumus matematis **IRT/Elo hybrid**. Setiap kali kamu menjawab sebuah soal:
+
+- Nilai kemampuan pengguna **`θ` (*theta*)** diperbarui sesuai tingkat kesulitan soal, ketepatan jawaban, dan *streak*.
+- Persentase penguasaan (*mastery score*) dan statistik akurasi per level (*Mudah / Sedang / Sulit*) langsung tersimpan di tabel `personalization_matrix` pada SQLite (`data/app.db`).
+- Tingkat kesulitan soal berikutnya dan fokus konsep pada tombol **Tes Lagi (Diacak)** ikut menyesuaikan hasil tersebut secara otomatis.
+
+*(Di luar jalur utama aplikasi web, repo ini juga menyertakan [`ml/train_indot5_qg.py`](ml/train_indot5_qg.py) sebagai skrip opsional untuk eksperimen **fine-tuning IndoT5** di lingkungan GPU seperti Google Colab.)*
 
 ---
 
-## 🧸 Maskot & Identitas Visual
+## 📊 Evaluasi Model NLP & Hasil Pengujian QA
 
-Noet ditemani 5 karakter maskot bergaya *playful claymorphism* dengan palet warna hangat:
+### Performa Model Klasifikasi Kesulitan (Unseen Test Set, Zero-Leakage)
+
+| Model | Dev Accuracy | Dev Macro-F1 | Test Accuracy | Test Macro-F1 |
+|---|---:|---:|---:|---:|
+| TF-IDF Baseline | `49,39%` | `49,00%` | `51,97%` | `50,71%` |
+| Linguistic (`HistGBM`) | `93,85%` | `93,90%` | `93,89%` | `93,83%` |
+| **Hybrid NLP + Linguistik (`LogReg`)** | **`97,96%`** | **`97,97%`** | **`98,21%`** | **`98,16%`** |
+
+- **5-Fold Cross Validation (Model Terbaik):** `97,58% ± 0,13%`
+- **Bank Soal Terkurasi (`qg_bank.sqlite`):** `43.929` soal dari `475` topik *(disimpan terpisah / dibangun ulang melalui skrip `ml/` agar ukuran repositori tetap ringan)*
+- Visualisasi lengkap evaluasi model tersedia di folder [`models/plots/`](models/plots/) dan data mentahnya ada di [`models/training_metrics.json`](models/training_metrics.json).
+
+### Hasil Pengujian Quality Assurance (Black Box Regression)
+
+Aplikasi telah melewati dua siklus pengujian fungsional yang didokumentasikan lengkap di folder [`docs/reports/`](docs/reports/):
+
+| Siklus Pengujian | Kasus Uji Lulus | Temuan Utama |
+|---|---:|---|
+| **QA Part 1** | `39 / 42` (`92,9%`) | Ditemukan 5 perbaikan (`QA-01` s.d. `QA-05`): tombol *Ganti Materi*, validasi panjang sandi di klien, ikon menu desktop, render tabel Markdown HTML, dan pembersihan tanda pisah panjang. |
+| **QA Part 2 (Pasca-Perbaikan)** | **`42 / 42` (`100%`)** | Seluruh 5 perbaikan berstatus **Pass**, `0` *console error*, dan `0` respons HTTP `4xx/5xx` saat pengujian. |
+
+- 📄 [Laporan Pengujian QA Part 1 (`LAPORAN_PENGUJIAN_QA_NOET.docx`)](docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx)
+- 📄 [Laporan Pengujian QA Part 2 (`LAPORAN_PENGUJIAN_QA_NOET_PART2.docx`)](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx)
+- 🗄️ [Entity Relationship Diagram Basis Data (`ERD_NOET.png`)](docs/assets/ERD_NOET.png)
+
+---
+
+## ✨ Fitur Utama Aplikasi
+
+- **Alur Chat & Upload Materi Tanpa Auto-Kirim:** Mendukung `.pdf`, `.docx`, `.txt`, `.md`, serta gambar (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp` via OCR bawaan Windows) dengan pratinjau langsung di input bar sebelum tombol kirim ditekan.
+- **Kuis Pilihan Ganda Adaptif:** Jumlah soal fleksibel sesuai permintaan pengguna atau estimasi panjang materi, penilaian `/100`, tanpa hint, dan tetap menjaga urutan percakapan terbaru di bagian bawah layar.
+- **Guardrail Anti-Bocor Jawaban:** Saat kuis sedang berlangsung, pengguna tetap boleh berdiskusi soal konsep materi atau meminta rangkuman/tabel, tetapi asisten menolak membocorkan kunci jawaban soal aktif.
+- **Pop-Up Pembahasan Interaktif:** Klik nomor soal pada kartu skor untuk membuka modal pembahasan berisi perbandingan jawaban, alasan benar/salah, poin inti, serta tombol navigasi *Sebelumnya / Berikutnya*.
+- **Live Step Rendering Kontekstual:** Menampilkan animasi status proses sesuai jenis permintaan pengguna (*Memproses file*, *Menyusun tabel*, *Menyiapkan penjelasan*, *Menyusun latihan*, atau *Menyiapkan tes ulang*).
+- **Dashboard Perkembangan & Matrix:** Menampilkan kartu KPI, kurva adaptasi kemampuan `θ` real-time, grafik akurasi per tingkat kesulitan, dan tabel *heatmap* penguasaan per topik.
+- **Autentikasi Aman & Histori Persisten:** Pendaftaran dan login menggunakan hashing `PBKDF2-HMAC-SHA256` serta token `HMAC-SHA256`, dengan seluruh riwayat percakapan tersimpan per akun di SQLite (`WAL` mode).
+
+---
+
+## 🧸 Maskot & Identitas Visual (Tim Noet)
 
 | Maskot | Bentuk | Peran |
 |---|---|---|
@@ -37,91 +104,80 @@ Noet ditemani 5 karakter maskot bergaya *playful claymorphism* dengan palet warn
 
 ---
 
-## 📊 Performa Model NLP (Zero-Leakage Evaluation)
-
-Dievaluasi pada split berbasis artikel (*article-grouped split*) dari dataset **SQuAD v2.0 Bahasa Indonesia** (**142.173** pasangan tanya-jawab):
-
-- **Model Terbaik (Klasifikasi Kesulitan):** Hybrid TF-IDF + Fitur Linguistik Indonesia (`LogisticRegression`)
-- **Akurasi Unseen Test:** `98.21%`
-- **Macro-F1:** `98.16%`
-- **5-Fold Cross Validation:** `97.58% ± 0.13%`
-- **Bank Soal SQLite (`qg_bank.sqlite`):** `43.929` soal dalam `475` topik
-
-Grafik evaluasi lengkap tersedia di `models/plots/` dan detail metriknya ada di [`models/training_metrics.json`](models/training_metrics.json).
-
----
-
 ## 🗂️ Struktur Folder
 
 ```text
 .
 ├── backend/
-│   ├── app.py                 # Server Starlette ASGI, routing API, SPA fallback
-│   ├── auth.py                # Hashing PBKDF2 & token HMAC-SHA256
-│   └── db.py                  # Skema SQLite (WAL) & operasi CRUD
+│   ├── app.py                  # Server Starlette ASGI, routing REST API, SPA fallback
+│   ├── auth.py                 # Hashing PBKDF2-HMAC-SHA256 & token HMAC-SHA256
+│   └── db.py                   # Skema SQLite (WAL + Foreign Keys) & layer CRUD
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── AuthModal.tsx       # Modal Login & Daftar akun
+│   │   │   ├── AuthModal.tsx       # Modal Login & Daftar Akun
 │   │   │   ├── ChatWorkspace.tsx   # Ruang chat, composer file, QuizizzBoard & modal pembahasan
-│   │   │   ├── LandingPage.tsx     # Halaman beranda Noet
+│   │   │   ├── LandingPage.tsx     # Halaman beranda & showcase Tim Noet
 │   │   │   ├── LiveStatusCard.tsx  # Indikator proses kontekstual & deteksi aksi
 │   │   │   ├── ProgressView.tsx    # Dashboard Personalization Matrix & grafik perkembangan
-│   │   │   └── QuboMascot.tsx      # Komponen ilustrasi SVG maskot
+│   │   │   └── QuboMascot.tsx      # Komponen ilustrasi SVG 5 karakter maskot
 │   │   ├── lib/
-│   │   │   ├── api.ts              # HTTP client, upload & definisi tipe TypeScript
-│   │   │   └── textFormat.tsx      # Formatter Markdown (inline & tabel HTML)
+│   │   │   ├── api.ts              # HTTP client, upload helper & tipe TypeScript
+│   │   │   └── textFormat.tsx      # Normalisasi teks & parser tabel Markdown HTML
 │   │   ├── App.tsx                 # State utama aplikasi & navigasi
-│   │   ├── index.css               # Design system & responsive layout
+│   │   ├── index.css               # Design system & layout responsif
 │   │   └── main.tsx                # Entry point React
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.ts
 ├── ml/
-│   ├── concept_qg.py          # Ekstraksi konsep & generator soal fallback lokal
-│   ├── doc_extractor.py       # Ekstraksi teks PDF, DOCX, TXT/MD, & OCR gambar (Windows)
-│   ├── download_dataset.py    # Unduh dataset SQuAD v2.0 ID
-│   ├── generate_report.py     # Generate ringkasan laporan pelatihan
-│   ├── llm_qg.py              # Failover multi-provider LLM, guardrail & client pool
-│   ├── nlp_engine.py          # Engine inferensi model lokal & retrieval bank soal
-│   ├── ocr_winrt.ps1          # Skrip OCR offline Windows.Media.Ocr
-│   ├── personalization.py     # Rumus IRT/Elo hybrid & Personalization Matrix
-│   ├── preprocess_and_train.py# Pipeline preprocessing & pelatihan zero-leakage
-│   └── train_indot5_qg.py     # Skrip fine-tuning lanjutan IndoT5 (opsional, GPU)
+│   ├── concept_qg.py           # Ekstraksi konsep & fallback generator soal lokal
+│   ├── doc_extractor.py        # Ekstraksi teks PDF, DOCX, TXT/MD, & OCR gambar (Windows)
+│   ├── download_dataset.py     # Unduh dataset SQuAD v2.0 Bahasa Indonesia
+│   ├── generate_report.py      # Menyusun laporan evaluasi model
+│   ├── llm_qg.py               # Failover LLM, guardrail, client pooling & pembahasan
+│   ├── nlp_engine.py           # Inferensi model lokal & retrieval bank soal
+│   ├── ocr_winrt.ps1           # Skrip OCR offline Windows.Media.Ocr
+│   ├── personalization.py      # Rumus IRT/Elo hybrid & Personalization Matrix
+│   ├── preprocess_and_train.py # Pipeline preprocessing & training zero-leakage
+│   └── train_indot5_qg.py      # Skrip opsional fine-tuning IndoT5 (GPU/Colab)
 ├── models/
-│   ├── *.joblib               # Model terlatih (difficulty, answerability, retriever)
-│   ├── training_metrics.json  # Hasil evaluasi kuantitatif
-│   └── plots/                 # Grafik evaluasi model
+│   ├── *.joblib                # Model terlatih (difficulty, answerability, retriever)
+│   ├── training_metrics.json   # Metrik evaluasi kuantitatif
+│   └── plots/                  # Grafik evaluasi model
 ├── docs/
-│   ├── assets/ERD_NOET.png    # Diagram ERD basis data SQLite (Crow's Foot)
-│   ├── reports/               # Laporan Pengujian QA (DOCX)
-│   ├── GITHUB_SETUP.md        # Panduan unggah repositori ke GitHub
+│   ├── assets/ERD_NOET.png     # Diagram ERD basis data SQLite (notasi Crow's Foot)
+│   ├── reports/                # Laporan Pengujian QA Part 1 & Part 2
+│   ├── GITHUB_SETUP.md         # Panduan manajemen repositori GitHub
 │   ├── MASCOT_BRAND_GUIDE.md
 │   ├── MODEL_TRAINING_REPORT.md
 │   ├── PRD.md
 │   └── SYSTEM_ARCHITECTURE.md
-├── .env.example               # Template variabel lingkungan (tanpa secret)
+├── .env.example                # Template variabel lingkungan
 ├── .gitignore
 ├── LICENSE
 ├── requirements.txt
-└── run_app.bat                # Skrip jalankan cepat (Windows)
+└── run_app.bat                 # Skrip jalankan cepat (Windows)
 ```
 
-> Catatan: `.env`, `data/.secret_key`, `data/app.db`, dataset mentah/hasil olahan (`data/raw/`, `data/processed/`), dan `models/qg_bank.sqlite` otomatis dikecualikan lewat `.gitignore` demi keamanan dan ukuran repositori.
+> **Catatan repositori:** File sensitif dan dataset berukuran besar (`.env`, `data/.secret_key`, `data/app.db*`, `data/raw/`, `data/processed/`, serta `models/qg_bank.sqlite`) otomatis diabaikan oleh `.gitignore` agar repositori tetap aman dan ringan.
 
 ---
 
-## 🚀 Cara Menjalankan (Lokal)
+## 🚀 Cara Menjalankan di Lokal
 
-### 1. Clone & Pasang Dependensi Backend
+### 1. Clone Repositori & Pasang Dependensi Backend
 ```powershell
+git clone https://github.com/Skskydh/Noet_Quiz.git
+cd Noet_Quiz
+
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. Konfigurasi API Key (`.env`)
-Salin `.env.example` menjadi `.env`, lalu isi minimal **satu** API key (rekomendasi gratis: `GROQ_API_KEY` atau `GEMINI_API_KEY`):
+### 2. Siapkan API Key di `.env`
+Salin `.env.example` menjadi `.env`, lalu isi minimal **satu** API key (pilihan gratis yang direkomendasikan: `GROQ_API_KEY` atau `GEMINI_API_KEY`):
 ```powershell
 copy .env.example .env
 ```
@@ -134,42 +190,37 @@ npm run build
 cd ..
 ```
 
-### 4. Jalankan Aplikasi
-Klik dua kali `run_app.bat` (Windows), atau jalankan lewat terminal:
+### 4. Jalankan Server
+Klik dua kali `run_app.bat` (Windows), atau jalankan melalui terminal:
 ```powershell
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
-Buka browser di **`http://127.0.0.1:8000`**.
+Setelah itu buka **`http://127.0.0.1:8000`** di browser.
 
 ---
 
-## 🧠 Melatih Ulang Model & Bank Soal (Opsional)
+## 🔄 Melatih Ulang Model & Membangun Bank Soal (Opsional)
 
-Jika ingin membangun ulang `models/qg_bank.sqlite` dan seluruh artefak model dari dataset:
+Jika ingin mereproduksi proses training dan membangun kembali `models/qg_bank.sqlite` dari dataset SQuAD v2.0 Bahasa Indonesia:
 ```powershell
 python ml/download_dataset.py
 python ml/preprocess_and_train.py
 python ml/generate_report.py
 ```
 
-Fine-tuning lanjutan **IndoT5** di lingkungan GPU (misalnya Google Colab):
+Untuk eksperimen lanjutan *fine-tuning* **IndoT5** di lingkungan GPU (misalnya Google Colab):
 ```powershell
 python ml/train_indot5_qg.py --model Wikidepia/IndoT5-base --epochs 3
 ```
 
 ---
 
-## 📖 Dokumentasi
+## 📖 Dokumentasi Tambahan
 
 - [`docs/PRD.md`](docs/PRD.md) — Product Requirements Document
 - [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — Arsitektur sistem & alur data
 - [`docs/MODEL_TRAINING_REPORT.md`](docs/MODEL_TRAINING_REPORT.md) — Laporan pelatihan & evaluasi NLP
 - [`docs/MASCOT_BRAND_GUIDE.md`](docs/MASCOT_BRAND_GUIDE.md) — Panduan maskot & identitas visual
 - [`docs/assets/ERD_NOET.png`](docs/assets/ERD_NOET.png) — Entity Relationship Diagram SQLite (Crow's Foot)
-- [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md) — Panduan unggah repositori ke GitHub
-
----
-
-## 📄 Lisensi
-
-Proyek ini dirilis di bawah lisensi [MIT](LICENSE) oleh **Salma Nur Oktavia**.
+- [`docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx`](docs/reports/LAPORAN_PENGUJIAN_QA_NOET.docx) — Laporan Pengujian QA Part 1
+- [`docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx`](docs/reports/LAPORAN_PENGUJIAN_QA_NOET_PART2.docx) — Laporan Pengujian QA Part 2

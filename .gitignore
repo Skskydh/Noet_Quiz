@@ -41,6 +41,3 @@ desktop.ini
 ~$*.xlsx
 .vscode/
 .idea/
-
-# QA report documents (kept locally)
-docs/reports/
