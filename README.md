@@ -14,7 +14,7 @@ Aplikasi chatbot edukasi adaptif untuk Tugas Akhir **"Pengembangan Agent NLP Gen
 
 - **Chatbot Belajar Bilingual (Indonesia & English):** Memahami perintah natural (membuat latihan, merangkum materi, menyusun tabel perbandingan Markdown, mengubah bahasa, atau tes ulang).
 - **Upload Materi Tanpa Auto-Kirim:** Mendukung `.pdf`, `.docx`, `.txt`, `.md`, serta gambar (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`) dengan pratinjau langsung di kolom input sebelum dikirim.
-- **Kuis Pilihan Ganda Adaptif (Gaya Quizizz):** Jumlah soal fleksibel (sesuai permintaan pengguna atau estimasi panjang materi), skor `/100`, tanpa hint, plus tombol **Tes Lagi (Diacak)** yang memprioritaskan konsep yang masih keliru.
+- **Kuis Pilihan Ganda Adaptif :** Jumlah soal fleksibel (sesuai permintaan pengguna atau estimasi panjang materi), skor `/100`, tanpa hint, plus tombol **Tes Lagi (Diacak)** yang memprioritaskan konsep yang masih keliru.
 - **Pop-Up Pembahasan Interaktif:** Klik nomor soal pada ringkasan hasil untuk membuka modal pembahasan berisi alasan jawaban kurang tepat, penjelasan jawaban benar, dan poin pengingat singkat (ter-cache di SQLite).
 - **Live Step Rendering Kontekstual:** Menampilkan status proses yang sesuai konteks permintaan (*Memproses file*, *Menyusun tabel*, *Menyiapkan penjelasan*, *Menyusun latihan*, atau *Menyiapkan tes ulang*).
 - **Personalization Matrix Real-Time:** Memperbarui skor kemampuan `θ` (IRT/Elo hybrid), akurasi per tingkat kesulitan (*Mudah / Sedang / Sulit*), *streak*, serta rekomendasi topik di halaman **Perkembangan & Matrix**.
@@ -94,13 +94,13 @@ Grafik evaluasi lengkap tersedia di `models/plots/` dan detail metriknya ada di 
 │   └── plots/                 # Grafik evaluasi model
 ├── docs/
 │   ├── assets/ERD_NOET.png    # Diagram ERD basis data SQLite (Crow's Foot)
-│   ├── reports/               # Laporan Pengujian QA (DOCX)
+│   ├── reports/               # Laporan Pengujian QA
 │   ├── GITHUB_SETUP.md        # Panduan unggah repositori ke GitHub
 │   ├── MASCOT_BRAND_GUIDE.md
 │   ├── MODEL_TRAINING_REPORT.md
 │   ├── PRD.md
 │   └── SYSTEM_ARCHITECTURE.md
-├── .env.example               # Template variabel lingkungan (tanpa secret)
+├── .env.example               # Template variabel lingkungan 
 ├── .gitignore
 ├── LICENSE
 ├── requirements.txt
@@ -168,8 +168,3 @@ python ml/train_indot5_qg.py --model Wikidepia/IndoT5-base --epochs 3
 - [`docs/assets/ERD_NOET.png`](docs/assets/ERD_NOET.png) — Entity Relationship Diagram SQLite (Crow's Foot)
 - [`docs/GITHUB_SETUP.md`](docs/GITHUB_SETUP.md) — Panduan unggah repositori ke GitHub
 
----
-
-## 📄 Lisensi
-
-Proyek ini dirilis di bawah lisensi [MIT](LICENSE) oleh **Salma Nur Oktavia**.
