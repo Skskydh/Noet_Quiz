@@ -10,7 +10,7 @@ import secrets
 import time
 from typing import Any
 
-_SECRET_KEY = os.environ.get("NOET_SECRET_KEY") or os.environ.get("QUBO_SECRET_KEY")
+_SECRET_KEY = os.environ.get("NOET_SECRET_KEY")
 if not _SECRET_KEY:
     _key_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", ".secret_key")
     os.makedirs(os.path.dirname(_key_path), exist_ok=True)

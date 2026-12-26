@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 import { Target, Award, Flame, BookMarked, Play, RefreshCw } from 'lucide-react';
 import { ProgressResponse, TopicInfo } from '../lib/api';
-import { QuboAvatar } from './QuboMascot';
+import { NoetAvatar } from './NoetMascot';
 
 interface Props {
   progress: ProgressResponse | null;
@@ -63,7 +63,7 @@ export const ProgressView: React.FC<Props> = ({ progress, topics, loading, onRef
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <QuboAvatar variant="master" size={58} />
+            <NoetAvatar variant="master" size={58} />
             <div>
               <h2 className="font-display" style={{ fontSize: 28, margin: 0 }}>
                 Perkembangan & Personalization Matrix
@@ -133,7 +133,7 @@ export const ProgressView: React.FC<Props> = ({ progress, topics, loading, onRef
         {/* Empty state */}
         {matrix.length === 0 ? (
           <div className="clay-card" style={{ padding: 40, textAlign: 'center' }}>
-            <QuboAvatar variant="mudah" size={74} />
+            <NoetAvatar variant="mudah" size={74} />
             <h3 className="font-display" style={{ fontSize: 22, margin: '12px 0 6px' }}>
               Belum ada data latihan
             </h3>
@@ -232,7 +232,7 @@ export const ProgressView: React.FC<Props> = ({ progress, topics, loading, onRef
                       </td>
                       <td>
                         <span className={`diff-pill diff-${row.current_difficulty}`}>
-                          <QuboAvatar variant={row.current_difficulty} size={18} />
+                          <NoetAvatar variant={row.current_difficulty} size={18} />
                           {row.current_difficulty.charAt(0).toUpperCase() + row.current_difficulty.slice(1)}
                         </span>
                       </td>

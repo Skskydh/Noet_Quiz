@@ -1,5 +1,5 @@
 # Arsitektur & Alur Sistem Detail
-## Qubo — Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix
+## Noet — Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix
 
 Dokumen ini menjelaskan arsitektur teknis, alur data end-to-end, formulasi matematis **Personalization Matrix** & **penyesuaian tingkat kesulitan real-time**, skema database (ERD), serta kontrak API.
 
@@ -10,7 +10,7 @@ Dokumen ini menjelaskan arsitektur teknis, alur data end-to-end, formulasi matem
 ```mermaid
 flowchart TB
     subgraph Client["Frontend Web (React + Vite + Recharts)"]
-        UI1["Landing Page (Warm Clay UI + Qubo Hero)"]
+        UI1["Landing Page (Warm Clay UI + Noet Hero)"]
         UI2["Auth Modal (Login / Register)"]
         UI3["Chat Workspace + Histori Sesi + Quiz Card"]
         UI4["Dashboard Progress & Personalization Matrix"]
@@ -80,7 +80,7 @@ sequenceDiagram
     actor User as Pengguna
     participant UI as Chat UI (React)
     participant API as Backend API
-    participant NLP as Qubo NLP Engine
+    participant NLP as Noet NLP Engine
     participant PM as Personalization Matrix
     participant DB as SQLite (app.db)
 

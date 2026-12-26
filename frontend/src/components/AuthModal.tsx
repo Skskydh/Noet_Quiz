@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { apiFetch, setToken, User } from '../lib/api';
-import { QuboAvatar } from './QuboMascot';
+import { NoetAvatar } from './NoetMascot';
 
 interface Props {
   initialMode?: 'login' | 'register';
@@ -67,7 +67,7 @@ export const AuthModal: React.FC<Props> = ({ initialMode = 'login', onClose, onA
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: 22 }}>
           <div className="animate-float">
-            <QuboAvatar variant="qubo" size={68} />
+            <NoetAvatar variant="noet" size={68} />
           </div>
           <h2 className="font-display" style={{ fontSize: 26, margin: '10px 0 4px' }}>
             {mode === 'login' ? 'Selamat datang kembali!' : 'Kenalan sama Noet!'}

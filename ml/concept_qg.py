@@ -10,7 +10,7 @@ or pasted study notes:
      analytical prompt) so retries NEVER repeat the same question wording!
   3. Builds realistic IN-DOCUMENT MCQ distractors mined from sibling concepts/phrases
      inside the exact same file.
-  4. Scores each variant with Qubo's trained Hybrid NLP Difficulty Classifier (`difficulty_model.joblib`).
+  4. Scores each variant with Noet's trained Hybrid NLP Difficulty Classifier (`difficulty_model.joblib`).
   5. Also generates paraphrased variants for SQuAD bank questions when a user answers WRONG
      so remedial retries ALWAYS stay on the exact same topic/answer with fresh phrasing!
 """
@@ -21,7 +21,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from ml.nlp_engine import ID_STOPWORDS, QuboNLPEngine, content_tokens
+from ml.nlp_engine import ID_STOPWORDS, NoetNLPEngine, content_tokens
 
 DIFF_ORDER = ("mudah", "sedang", "sulit")
 
@@ -332,7 +332,7 @@ def _pick_in_doc_distractors(
 def extract_concepts_from_text(
     full_text: str,
     filename: str | None,
-    nlp_engine: QuboNLPEngine,
+    nlp_engine: NoetNLPEngine,
     max_concepts: int = 12,
 ) -> tuple[str, list[dict[str, Any]]]:
     """
@@ -439,7 +439,7 @@ def extract_concepts_from_text(
             continue
         used_labels.add(c_key)
 
-        # Score base difficulty using Qubo's trained model
+        # Score base difficulty using Noet's trained model
         first_v = variants[0]
         pred_diff, probs = nlp_engine.predict_difficulty(
             re.sub(r"\*\*", "", first_v["question"]),

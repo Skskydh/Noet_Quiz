@@ -24,7 +24,7 @@ import { LandingPage } from './components/LandingPage';
 import { AuthModal } from './components/AuthModal';
 import { ChatWorkspace } from './components/ChatWorkspace';
 import { ProgressView } from './components/ProgressView';
-import { QuboAvatar } from './components/QuboMascot';
+import { NoetAvatar } from './components/NoetMascot';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -244,7 +244,7 @@ export default function App() {
     return (
       <div className="clay-bg" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div className="animate-float">
-          <QuboAvatar variant="qubo" size={64} />
+          <NoetAvatar variant="noet" size={64} />
         </div>
       </div>
     );
@@ -285,7 +285,7 @@ export default function App() {
       <aside className={`sidebar ${sidebarOpen ? 'mobile-open' : ''}`}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, padding: '0 4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-            <QuboAvatar variant="qubo" size={34} />
+            <NoetAvatar variant="noet" size={34} />
             <span className="font-display" style={{ fontSize: 23, fontWeight: 700 }}>Noet</span>
           </div>
           {sidebarOpen && (
@@ -498,7 +498,7 @@ export default function App() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {view === 'chat' && (
               <span className={`diff-pill diff-${activeDiff}`}>
-                <QuboAvatar variant={activeDiff} size={18} />
+                <NoetAvatar variant={activeDiff} size={18} />
                 {activeDiff.charAt(0).toUpperCase() + activeDiff.slice(1)}
               </span>
             )}

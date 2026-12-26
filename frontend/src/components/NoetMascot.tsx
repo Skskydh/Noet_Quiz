@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * ADEPTIA — Tim 5 Maskot Unik & Berbeda Siluet (terinspirasi energi D TEAM!)
+ * NOET — Tim 5 Maskot Unik & Berbeda Siluet (terinspirasi energi D TEAM!)
  * Palet tetap mengikuti Miomo by Meimo & Nongnoi Pikkumi:
  *   Sky #6CC2EC · Cream #FFFBF4 · Indigo #3B4D9B · Butter #FCE68A
  *   Tangerine #E97E33 · Matcha #8FC46A · Berry #EB645A · Cocoa #4A3531
@@ -247,7 +247,7 @@ const WalkingZapi: React.FC<{ x: number; y: number; scale?: number }> = ({ x, y,
   </g>
 );
 
-export const QuboHeroMascot: React.FC<{ className?: string }> = ({ className }) => (
+export const NoetHeroMascot: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     viewBox="0 0 960 285"
     preserveAspectRatio="xMidYMax slice"
@@ -316,11 +316,11 @@ export const QuboHeroMascot: React.FC<{ className?: string }> = ({ className }) 
 export type FikoMood = 'happy' | 'think' | 'work' | 'encourage' | 'trophy';
 
 /** Unique avatar per role/level: NEVER all the same shape! */
-export const QuboAvatar: React.FC<{
-  variant?: 'qubo' | 'mudah' | 'sedang' | 'sulit' | 'master';
+export const NoetAvatar: React.FC<{
+  variant?: 'noet' | 'mudah' | 'sedang' | 'sulit' | 'master';
   mood?: FikoMood;
   size?: number;
-}> = ({ variant = 'qubo', size = 40 }) => {
+}> = ({ variant = 'noet', size = 40 }) => {
   if (variant === 'mudah') {
     // Tiko: Big-eared beanie buddy (Matcha + Berry!)
     return (

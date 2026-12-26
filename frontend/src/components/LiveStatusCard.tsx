@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
-import { QuboAvatar } from './QuboMascot';
+import { NoetAvatar } from './NoetMascot';
 
 export interface PendingAction {
   label: string;
@@ -85,7 +85,7 @@ export const LiveStatusCard: React.FC<{ steps: string[]; activeLabel?: string }>
   return (
     <div className="msg-row animate-pop">
       <div style={{ paddingTop: 2 }}>
-        <QuboAvatar variant="qubo" size={38} />
+        <NoetAvatar variant="noet" size={38} />
       </div>
       <div className="live-steps-card">
         {activeLabel && (

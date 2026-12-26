@@ -1,9 +1,9 @@
 # Product Requirements Document (PRD)
-## Qubo — Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix
+## Noet — Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix
 
 | Atribut | Detail |
 | :--- | :--- |
-| **Nama Produk** | **Qubo** (*Adaptive Quiz Buddy*) |
+| **Nama Produk** | **Noet** (*Adaptive Quiz Companion*) |
 | **Judul Tugas Akhir** | Pengembangan Agent NLP Generator Soal Adaptif Berbasis Personalization Matrix untuk Penyesuaian Tingkat Kesulitan Real-Time |
 | **Versi Dokumen** | 1.0 (Production Prototype) |
 | **Dataset Utama** | SQuAD v2.0 Bahasa Indonesia (`train-v2.0.json`, `dev-v2.0.json`, `test_squad_dataset.json`) |
@@ -16,7 +16,7 @@
 
 Proses latihan soal konvensional umumnya bersifat **statis** dan seragam bagi seluruh pelajar: soal terlalu mudah bagi pelajar mahir sehingga menimbulkan kebosanan, atau terlalu sulit bagi pemula sehingga menurunkan motivasi belajar. Selain itu, sistem kuis tradisional jarang menyimpan memori longitudinal lintas materi (*Personalization Matrix*) untuk mengkalibrasi tingkat kesulitan secara **real-time** berdasarkan akurasi, kemiripan semantik jawaban, waktu respons, dan *streak* pengguna.
 
-**Qubo** hadir sebagai chatbot edukasi berbasis *Natural Language Processing* (NLP) yang menggabungkan:
+**Noet** hadir sebagai chatbot edukasi berbasis *Natural Language Processing* (NLP) yang menggabungkan:
 1. **Model Klasifikasi Tingkat Kesulitan Soal** yang dilatih pada dataset SQuAD v2.0 Bahasa Indonesia menggunakan pendekatan *Hybrid TF-IDF + Linguistic Features*.
 2. **Model Deteksi Answerability (SQuAD v2.0)** untuk memverifikasi apakah pertanyaan dapat dijawab dari konteks.
 3. **Personalization Matrix** per pengguna × topik × tingkat kesulitan × level kognitif Bloom.
@@ -31,7 +31,7 @@ Proses latihan soal konvensional umumnya bersifat **statis** dan seragam bagi se
 | Menghasilkan soal adaptif berkualitas dalam Bahasa Indonesia | Bank soal terindeks > 25.000 pasangan soal-jawaban bersih lintas 400+ topik + QG otomatis dari paragraf bebas |
 | Menyesuaikan tingkat kesulitan secara real-time | Perubahan skor kemampuan (`θ`) dan level (`Mudah` / `Sedang` / `Sulit`) terjadi otomatis < 300 ms setelah jawaban dikirim |
 | Menyediakan evaluasi NLP objektif & terukur | Benchmark 3 model (Text Baseline vs Linguistic HistGBM vs Hybrid NLP+Ling) dengan *zero-leakage article-grouped split* |
-| Pengalaman belajar personal & menyenangkan | Autentikasi akun, histori chat tersimpan per sesi, dashboard heatmap Personalization Matrix, maskot Qubo Squad interaktif |
+| Pengalaman belajar personal & menyenangkan | Autentikasi akun, histori chat tersimpan per sesi, dashboard heatmap Personalization Matrix, maskot Noet Squad interaktif |
 
 ---
 
@@ -53,7 +53,7 @@ Proses latihan soal konvensional umumnya bersifat **statis** dan seragam bagi se
 - Setiap pengguna memiliki daftar **histori sesi chat** tersimpan di SQLite (dapat dilanjutkan kapan saja atau dihapus).
 - Mendukung **3 mode interaksi percakapan**:
   1. **Pencarian Topik Alami:** Contoh *"Buatkan soal tentang Oksigen"* atau *"Latihan Mesin Uap"* → dicocokkan dengan *TF-IDF Topic Retriever*.
-  2. **Generasi Soal dari Materi Mandiri:** Pengguna menempel paragraf catatan kuliah (≥ 140 karakter / ≥ 26 kata) → Qubo mengekstrak kandidat pertanyaan (`Kapan`, `Apa`, `Mengapa`, `Bagaimana`, atau *cloze*), memprediksi kesulitannya dengan model terlatih, lalu menyajikannya sebagai kuis.
+  2. **Generasi Soal dari Materi Mandiri:** Pengguna menempel paragraf catatan kuliah (≥ 140 karakter / ≥ 26 kata) → Noet mengekstrak kandidat pertanyaan (`Kapan`, `Apa`, `Mengapa`, `Bagaimana`, atau *cloze*), memprediksi kesulitannya dengan model terlatih, lalu menyajikannya sebagai kuis.
   3. **Kontrol Percakapan:** Perintah `"lanjut"`, `"soal berikutnya"`, `"progres saya"`, atau pemilihan level manual (`Auto`, `Mudah`, `Sedang`, `Sulit`).
 
 ### FR-03: Kartu Soal Interaktif (MCQ & Esai Singkat)
@@ -74,12 +74,12 @@ Proses latihan soal konvensional umumnya bersifat **statis** dan seragam bagi se
 ### FR-05: Dashboard Perkembangan & Rekomendasi Materi
 - Kartu KPI: Materi Dipelajari, Akurasi Keseluruhan, Skor Kemampuan `θ`, Topik Dikuasai (`mastery ≥ 75%`).
 - **Kurva Adaptasi `θ` Real-Time** (*line chart*).
-- **Akurasi per Tingkat Kesulitan** (*bar chart* warna Mili/Bimo/Roka).
+- **Akurasi per Tingkat Kesulitan** (*bar chart* warna Tiko/Buka/Zapi).
 - **Heatmap Personalization Matrix** (Topik × Mudah/Sedang/Sulit + *Mastery Progress Bar* + tombol latihan ulang).
-- **Rekomendasi Qubo** untuk topik dengan skor terendah.
+- **Rekomendasi Noet** untuk topik dengan skor terendah.
 
 ### FR-06: Transparansi Evaluasi Model & Dokumentasi Terintegrasi
-- Modal **PRD, Alur Sistem, Maskot, & Evaluasi NLP** dapat dibuka langsung dari navbar landing page maupun workspace chat.
+- Dokumentasi PRD, arsitektur sistem, panduan maskot, dan laporan pelatihan model tersimpan rapi di folder `docs/`.
 - Menampilkan grafik evaluasi nyata hasil training (`model_comparison.png`, `confusion_matrix_difficulty.png`, `difficulty_distribution.png`, `wh_distribution.png`).
 
 ---

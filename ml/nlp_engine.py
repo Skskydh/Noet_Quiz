@@ -1,5 +1,5 @@
 """
-Runtime NLP Engine for Qubo:
+Runtime NLP Engine for Noet:
 - Adaptive Question Selection from trained SQuAD Indonesia bank
 - Custom-Passage Indonesian Question Generation (when user pastes own learning material)
 - Live Difficulty Prediction using trained Hybrid TF-IDF + Linguistic model
@@ -65,7 +65,7 @@ def content_tokens(text: str) -> list[str]:
     return [t for t in tokenize_simple(text) if len(t) > 1 and t not in ID_STOPWORDS]
 
 
-class QuboNLPEngine:
+class NoetNLPEngine:
     def __init__(self) -> None:
         self.diff_bundle: dict[str, Any] | None = None
         self.topic_bundle: dict[str, Any] | None = None
@@ -137,7 +137,7 @@ class QuboNLPEngine:
         # Strip conversational Indonesian fillers so core topic keywords stand out
         q_clean = re.sub(
             r"\b(buatkan|buat|kasih|beri|berikan|soal|kuis|quiz|pertanyaan|latihan|belajar|tentang|materi|topik|"
-            r"level|tingkat|mudah|sedang|sulit|gampang|susah|dong|ya|yah|nih|deh|qubo|tolong|saya|aku|kamu|"
+            r"level|tingkat|mudah|sedang|sulit|gampang|susah|dong|ya|yah|nih|deh|noet|tolong|saya|aku|kamu|"
             r"mau|ingin|coba|apa|itu|yang|tahu|tau|jelaskan|ceritakan|pengertian|definisi|maksud|sebutkan|"
             r"siapa|kapan|dimana|bagaimana|mengapa|kenapa|berapa|gimana|ngapain|aja|saja|dong|bisa|ada|di|ke|dari|untuk|dan|atau|nya)\b",
             " ",

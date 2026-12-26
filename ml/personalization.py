@@ -26,9 +26,9 @@ BLOOM_WEIGHTS = {
 
 # Squad mascot mapping per difficulty
 LEVEL_MASCOT = {
-    "mudah": {"name": "Mili", "color": "#8BE04E", "label": "Mudah", "badge": "Santai"},
-    "sedang": {"name": "Bimo", "color": "#FACC15", "label": "Sedang", "badge": "Fokus"},
-    "sulit": {"name": "Roka", "color": "#F96320", "label": "Sulit", "badge": "Tantangan"},
+    "mudah": {"name": "Tiko", "color": "#8FC46A", "label": "Mudah", "badge": "Santai"},
+    "sedang": {"name": "Buka", "color": "#E97E33", "label": "Sedang", "badge": "Fokus"},
+    "sulit": {"name": "Zapi", "color": "#FCE68A", "label": "Sulit", "badge": "Tantangan"},
 }
 
 

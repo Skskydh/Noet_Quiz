@@ -17,7 +17,7 @@ import {
 import { apiFetch, apiUpload, ChatMessage, ChatSession, QuizExplanation, QuizRun, TopicInfo } from '../lib/api';
 import { cleanDash, formatInline, formatRichText } from '../lib/textFormat';
 import { detectPendingAction, LiveStatusCard } from './LiveStatusCard';
-import { QuboAvatar } from './QuboMascot';
+import { NoetAvatar } from './NoetMascot';
 
 interface Props {
   userName?: string;
@@ -132,7 +132,7 @@ const QuizizzBoard: React.FC<{
           }}
         >
           <div className="animate-float" style={{ display: 'inline-block', marginBottom: 6 }}>
-            <QuboAvatar variant={mascotVar} mood={mascotMood} size={86} />
+            <NoetAvatar variant={mascotVar} mood={mascotMood} size={86} />
           </div>
           <div
             style={{
@@ -335,7 +335,7 @@ const QuizizzBoard: React.FC<{
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <QuboAvatar variant={popupAns.is_correct ? 'master' : 'sedang'} size={48} />
+                  <NoetAvatar variant={popupAns.is_correct ? 'master' : 'sedang'} size={48} />
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <span
@@ -982,7 +982,7 @@ export const ChatWorkspace: React.FC<Props> = ({
           {showTopicPicker && (
             <div className="clay-card animate-pop" style={{ padding: 28, textAlign: 'center' }}>
               <div className="animate-float" style={{ display: 'inline-block', marginBottom: 8 }}>
-                <QuboAvatar variant="qubo" size={72} />
+                <NoetAvatar variant="noet" size={72} />
               </div>
               <h2 className="font-display" style={{ fontSize: 28, margin: '0 0 8px' }}>
                 {firstName ? `Hai ${firstName}, mau belajar apa hari ini?` : 'Hai, mau belajar apa hari ini?'}
@@ -1049,7 +1049,7 @@ export const ChatWorkspace: React.FC<Props> = ({
               <React.Fragment key={m.id}>
                 <div className="msg-row animate-pop">
                   <div style={{ paddingTop: 2 }}>
-                    <QuboAvatar variant="qubo" size={38} />
+                    <NoetAvatar variant="noet" size={38} />
                   </div>
                   <div className="msg-bubble-bot">
                     <div style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink)' }}>
@@ -1115,7 +1115,7 @@ export const ChatWorkspace: React.FC<Props> = ({
             ) : (
               <div className="msg-row animate-pop">
                 <div style={{ paddingTop: 2 }}>
-                  <QuboAvatar variant="qubo" size={38} />
+                  <NoetAvatar variant="noet" size={38} />
                 </div>
                 <div
                   className="msg-bubble-bot"

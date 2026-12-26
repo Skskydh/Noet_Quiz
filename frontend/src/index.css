@@ -172,7 +172,7 @@ body,
 }
 
 /* Playful walking & bounce animations */
-@keyframes quboFloat {
+@keyframes noetFloat {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
 }
@@ -210,7 +210,7 @@ body,
 }
 
 .animate-float {
-  animation: quboFloat 3.6s ease-in-out infinite;
+  animation: noetFloat 3.6s ease-in-out infinite;
 }
 
 .animate-walk-1 {

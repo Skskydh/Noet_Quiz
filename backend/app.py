@@ -41,7 +41,7 @@ from ml.llm_qg import (
     explain_quiz_item,
     generate_mcq_with_llm,
 )
-from ml.nlp_engine import QuboNLPEngine
+from ml.nlp_engine import NoetNLPEngine
 from ml.personalization import LEVEL_MASCOT, recommended_difficulty, update_matrix_state
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
@@ -53,7 +53,7 @@ FRONTEND_DIST = ROOT / "frontend" / "dist"
 
 AVATAR_PALETTE = ["#7253FF", "#F96320", "#2563EB", "#10B981", "#EC4899", "#F59E0B"]
 
-engine = QuboNLPEngine()
+engine = NoetNLPEngine()
 db.init_db()
 
 
@@ -1182,7 +1182,7 @@ async def quiz_generate(request: Request) -> JSONResponse:
         if not topics:
             return _err("Bank soal kosong.", 500)
         topic = topics[0]["title"]
-    if sess["title"] in ("Sesi Belajar Baru", "Sapaan Pertama dengan Qubo"):
+    if sess["title"] in ("Sesi Belajar Baru", "Sapaan Pertama dengan Noet"):
         info = engine.get_topic_info(topic)
         if info:
             db.update_session(sid, user["id"], title=f"Belajar {info['topic_label']}", topic=topic)
@@ -1323,7 +1323,7 @@ async def quiz_answer(request: Request) -> JSONResponse:
                 "current_difficulty": esc_diff,
             })
             remedial_note = (
-                f"🔁 **Masuk Latihan Ulang Wajib!** Klik **Soal Berikutnya** — Qubo akan menanyakan konsep yang sama di **{quiz.get('topic_label', '')}** "
+                f"🔁 **Masuk Latihan Ulang Wajib!** Klik **Soal Berikutnya** — Noet akan menanyakan konsep yang sama di **{quiz.get('topic_label', '')}** "
                 f"dengan **pertanyaan yang berbeda** (level ditingkatkan ke **{esc_diff.title()}**) sampai kamu bisa!"
             )
 
@@ -1356,7 +1356,7 @@ async def quiz_answer(request: Request) -> JSONResponse:
     finally:
         conn.close()
 
-    # Persist feedback message from Qubo
+    # Persist feedback message from Noet
     verdict_header = (
         "Mantap, jawabanmu **benar**! 🎉"
         if eval_res["is_correct"]

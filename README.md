@@ -120,7 +120,7 @@ Aplikasi telah melewati dua siklus pengujian fungsional yang didokumentasikan le
 │   │   │   ├── LandingPage.tsx     # Halaman beranda & showcase Tim Noet
 │   │   │   ├── LiveStatusCard.tsx  # Indikator proses kontekstual & deteksi aksi
 │   │   │   ├── ProgressView.tsx    # Dashboard Personalization Matrix & grafik perkembangan
-│   │   │   └── QuboMascot.tsx      # Komponen ilustrasi SVG 5 karakter maskot
+│   │   │   └── NoetMascot.tsx      # Komponen ilustrasi SVG 5 karakter maskot
 │   │   ├── lib/
 │   │   │   ├── api.ts              # HTTP client, upload helper & tipe TypeScript
 │   │   │   └── textFormat.tsx      # Normalisasi teks & parser tabel Markdown HTML

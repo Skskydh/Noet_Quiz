@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { QuboHeroMascot, QuboAvatar, ClayIdeaIcon, ClayMatrixIcon, ClayChartIcon, FikoMood } from './QuboMascot';
+import { NoetHeroMascot, NoetAvatar, ClayIdeaIcon, ClayMatrixIcon, ClayChartIcon, FikoMood } from './NoetMascot';
 
 interface Props {
   onOpenAuth: (mode: 'login' | 'register', initialPrompt?: string) => void;
@@ -16,8 +16,8 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
     onOpenAuth('register', heroPrompt.trim() || undefined);
   };
 
-  const expressions: Array<{ mood: FikoMood; variant: 'mudah' | 'sedang' | 'sulit' | 'qubo' | 'master'; label: string; desc: string }> = [
-    { mood: 'happy', variant: 'qubo', label: 'Moni', desc: 'Komputer CRT · Otak AI pembuat soal' },
+  const expressions: Array<{ mood: FikoMood; variant: 'mudah' | 'sedang' | 'sulit' | 'noet' | 'master'; label: string; desc: string }> = [
+    { mood: 'happy', variant: 'noet', label: 'Moni', desc: 'Komputer CRT · Otak AI pembuat soal' },
     { mood: 'think', variant: 'master', label: 'Fiko', desc: 'Rubah cerdik · Pembahas konteks' },
     { mood: 'work', variant: 'sulit', label: 'Zapi', desc: 'Bintang spark · Level sulit & ide' },
     { mood: 'encourage', variant: 'sedang', label: 'Buka', desc: 'Topi menara & hati · Penyemangat' },
@@ -31,7 +31,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
         <div className="hero-wrap" style={{ position: 'relative', zIndex: 2 }}>
           <nav className="nav-bar">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <QuboAvatar variant="qubo" mood="happy" size={40} />
+              <NoetAvatar variant="noet" mood="happy" size={40} />
               <span className="font-display" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: '#3B4D9B' }}>
                 Noet
               </span>
@@ -173,7 +173,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
 
         {/* Full-width Storybook Crosswalk Scene with 5 Unique Walking Mascots */}
         <div style={{ width: '100%', lineHeight: 0, overflow: 'hidden' }}>
-          <QuboHeroMascot />
+          <NoetHeroMascot />
         </div>
       </section>
 
@@ -229,7 +229,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
         </div>
       </section>
 
-      {/* Band 3: Soft Sky Story Band — Kenapa Rubah? & Makna Nama Trio Adeptia */}
+      {/* Band 3: Soft Sky Story Band — Tim 5 Karakter Unik Noet */}
       <section id="fiko" className="story-band">
         <div className="hero-wrap">
           <div style={{ textAlign: 'center', marginBottom: 30 }}>
@@ -265,7 +265,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
               {expressions.map((ex) => (
                 <div key={ex.label} style={{ textAlign: 'center', padding: 10, borderRadius: 18, background: '#FFFBF4', border: '1.5px solid #E5DFD2' }}>
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
-                    <QuboAvatar variant={ex.variant} mood={ex.mood} size={60} />
+                    <NoetAvatar variant={ex.variant} mood={ex.mood} size={60} />
                   </div>
                   <div className="font-display" style={{ fontSize: 15, fontWeight: 700, color: '#2C3454' }}>{ex.label}</div>
                   <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', lineHeight: 1.35, marginTop: 2 }}>{ex.desc}</div>
@@ -297,7 +297,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
-                    <QuboAvatar variant={m.v} mood={m.mood} size={64} />
+                    <NoetAvatar variant={m.v} mood={m.mood} size={64} />
                   </div>
                   <div className="font-display" style={{ fontSize: 18, fontWeight: 700, color: '#2C3454' }}>{m.name}</div>
                   <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#5D657A', marginBottom: 5 }}>
@@ -325,7 +325,7 @@ export const LandingPage: React.FC<Props> = ({ onOpenAuth, bankStats }) => {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <QuboAvatar variant="qubo" mood="happy" size={36} />
+              <NoetAvatar variant="noet" mood="happy" size={36} />
               <span className="font-display" style={{ fontSize: 27, fontWeight: 700, color: '#FFFFFF' }}>
                 Noet
               </span>
