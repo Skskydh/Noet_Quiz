@@ -134,12 +134,15 @@ class NoetNLPEngine:
         titles: list[str] = self.topic_bundle["titles"]
         labels: list[str] = self.topic_bundle["labels"]
 
-        # Strip conversational Indonesian fillers so core topic keywords stand out
+        # Strip conversational Indonesian fillers and bare counts so core topic keywords stand out
         q_clean = re.sub(
-            r"\b(buatkan|buat|kasih|beri|berikan|soal|kuis|quiz|pertanyaan|latihan|belajar|tentang|materi|topik|"
-            r"level|tingkat|mudah|sedang|sulit|gampang|susah|dong|ya|yah|nih|deh|noet|tolong|saya|aku|kamu|"
+            r"\b(\d+|buatkan|buat|bikin|bikinin|kasih|beri|berikan|minta|generate|bahas|uji|tes|test|tantang|"
+            r"soal|kuis|quiz|pertanyaan|latihan|belajar|tentang|mengenai|seputar|terkait|materi|topik|pdf|file|dokumen|catatan|"
+            r"level|tingkat|mudah|sedang|sulit|gampang|susah|dong|ya|yah|yuk|nih|deh|noet|tolong|saya|aku|kamu|"
             r"mau|ingin|coba|apa|itu|yang|tahu|tau|jelaskan|ceritakan|pengertian|definisi|maksud|sebutkan|"
-            r"siapa|kapan|dimana|bagaimana|mengapa|kenapa|berapa|gimana|ngapain|aja|saja|dong|bisa|ada|di|ke|dari|untuk|dan|atau|nya)\b",
+            r"siapa|kapan|dimana|bagaimana|mengapa|kenapa|berapa|gimana|ngapain|aja|saja|bisa|ada|di|ke|dari|untuk|dengan|dan|atau|nya|"
+            r"nomor|butir|buah|item|mcq|pilihan|ganda|pg|adaptif|acak|bahasa|indonesia|indo|inggris|english|pakai|pake|dalam|menggunakan|"
+            r"lagi|ulang|ulangi|baru|jumlah|sebanyak)\b",
             " ",
             query_text.lower(),
         )
@@ -157,7 +160,7 @@ class NoetNLPEngine:
             if q_clean == lbl_low or q_clean == t_low:
                 return t, lbl, 0.99
             cand_tokens = set(lbl_low.split()) | set(t_low.split())
-            cand_tokens -= {"dan", "di", "the", "of", "in", "bangsa", "sejarah", "konsep", "sistem", "teori"}
+            cand_tokens -= {"dan", "di", "the", "of", "in", "bangsa", "sejarah", "konsep", "teori"}
             if not cand_tokens:
                 continue
             overlap = q_tokens & cand_tokens

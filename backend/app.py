@@ -324,16 +324,16 @@ def _first_name(user: dict[str, Any] | None) -> str:
 
 
 def _parse_requested_count(text: str | None) -> int | None:
-    """Detect user-requested question count (e.g., '5 soal', 'bikin 12 pertanyaan', '7 questions')."""
+    """Detect user-requested question count (e.g., '2 soal', '5 soal', 'bikin 12 pertanyaan', '7 questions')."""
     if not text:
         return None
     low = text.lower()
-    m = re.search(r"\b(\d{1,2})\s*(?:soal|pertanyaan|kuis|quiz|item|nomor|mcq|questions?|items?)\b", low)
+    m = re.search(r"\b(\d{1,2})\s*(?:soal|pertanyaan|kuis|quiz|item|mcq|questions?|items?|butir|buah)\b", low)
     if not m:
-        m = re.search(r"\b(?:buat|buatkan|bikin|kasih|minta|ubah jadi|ganti jadi|jadi)\s+(\d{1,2})\b", low)
+        m = re.search(r"\b(?:buat|buatkan|bikin|bikinin|kasih|minta|generate|ubah jadi|ganti jadi|jadi|jumlah|sebanyak)\s+(\d{1,2})\b", low)
     if m:
         n = int(m.group(1))
-        return max(3, min(20, n))
+        return max(1, min(20, n))
     return None
 
 
@@ -778,7 +778,7 @@ async def session_chat(request: Request) -> JSONResponse:
         next_round = int(active_run["round_number"]) + 1
         prev_questions = [q.get("question", "") for q in (active_run.get("questions") or []) if q.get("question")]
         weak = _extract_weak_concepts(active_run)
-        target_count = _parse_requested_count(text) or max(3, min(20, int(active_run.get("total_questions") or 8)))
+        target_count = _parse_requested_count(text) or max(1, min(20, int(active_run.get("total_questions") or 8)))
         req_lang_rt: str | None = None
         if re.search(r"\b(bahasa indonesia|pakai indo|pake indo|ke indonesia|in indonesian)\b", low):
             req_lang_rt = "id"
@@ -1423,7 +1423,7 @@ async def quiz_run_start(request: Request) -> JSONResponse:
     diff = requested_diff if requested_diff in ("mudah", "sedang", "sulit") else (mrow["current_difficulty"] if mrow else "mudah")
     requested_count = body.get("count")
     try:
-        q_count = max(3, min(20, int(requested_count))) if requested_count is not None else 8
+        q_count = max(1, min(20, int(requested_count))) if requested_count is not None else 8
     except Exception:
         q_count = 8
     run = _start_squad_quiz_run(user["id"], sid, topic, label, diff, round_number=1, count=q_count)
@@ -1580,7 +1580,7 @@ async def quiz_run_retake(request: Request) -> JSONResponse:
     else:
         next_diff = old_diff
 
-    prev_total = max(3, min(20, int(old_run.get("total_questions") or len(old_run.get("questions") or []) or 8)))
+    prev_total = max(1, min(20, int(old_run.get("total_questions") or len(old_run.get("questions") or []) or 8)))
     weak = _extract_weak_concepts(old_run)
     if old_run["source_type"] == "document":
         doc, concepts = db.get_document_concepts_list(sid, user["id"])

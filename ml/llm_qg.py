@@ -530,7 +530,8 @@ MATERI BELAJAR:
                 if len(validated) >= count:
                     break
 
-            if len(validated) >= 3:
+            min_ok = max(1, min(3, count))
+            if len(validated) >= min_ok:
                 random.shuffle(validated)
                 for idx, qv in enumerate(validated, start=1):
                     qv["number"] = idx
@@ -542,7 +543,7 @@ MATERI BELAJAR:
                     "detected_language": detected_lang,
                     "topic_title": clean_title,
                 }
-            errors.append(f"{pid}: respons JSON menghasilkan kurang dari 3 soal valid.")
+            errors.append(f"{pid}: respons JSON menghasilkan kurang dari {min_ok} soal valid.")
         except Exception as exc:
             errors.append(f"{pid}: {str(exc)[:180]}")
 
