@@ -1,6 +1,8 @@
 # Noet — Teman Belajar & Generator Kuis Adaptif Berbasis Personalization Matrix
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+[![CI/CD Pipeline](https://github.com/Skskydh/noet-quiz/actions/workflows/ci.yml/badge.svg)](https://github.com/Skskydh/noet-quiz/actions/workflows/ci.yml)
+![Release](https://img.shields.io/badge/Release-v1.1.0-3B4D9B)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Starlette](https://img.shields.io/badge/Backend-Starlette%20ASGI-009688)
 ![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Build-Vite%206-646CFF?logo=vite&logoColor=white)
@@ -16,6 +18,17 @@ Kalau diibaratkan sebagai teman belajar, Noet bukan sekadar aplikasi kuis biasa 
 ---
 
 ## 🧠 Cara Kerja Sistem (Arsitektur Hybrid — Penting Buat Diskusi Teknis & Sidang)
+
+```mermaid
+flowchart LR
+    U["Pengguna\n(Web React 18 + Vite 6)"] -->|REST JSON + JWT| API["Backend Starlette ASGI\n(Auth, Intent Router, Guardrail)"]
+    API --> DOC["Ekstraktor Materi\n(PDF / DOCX / TXT / OCR)"]
+    API --> NLP["Model NLP Lokal\n(SQuAD v2.0 ID · 98,21% Acc)"]
+    API --> LLM["Failover Multi-LLM (.env)\nGroq -> Gemini -> Grok -> OpenAI"]
+    API --> PM["Personalization Matrix\n(IRT / Elo Hybrid Real-Time)"]
+    API <--> DB[("SQLite app.db\n9 Tabel Relasional")]
+    NLP <--> BANK[("SQLite qg_bank.sqlite\n43.929 Soal · 475 Topik")]
+```
 
 Salah satu pertanyaan yang paling sering muncul dari mahasiswa Teknik Informatika saat melihat proyek seperti ini adalah: *"Apakah aplikasi ini melakukan training setiap kali user upload PDF, atau sepenuhnya memakai LLM?"*
 
@@ -167,8 +180,8 @@ Aplikasi telah melewati dua siklus pengujian fungsional yang didokumentasikan le
 
 ### 1. Clone Repositori & Pasang Dependensi Backend
 ```powershell
-git clone https://github.com/Skskydh/Noet_Quiz.git
-cd Noet_Quiz
+git clone https://github.com/Skskydh/noet-quiz.git
+cd noet-quiz
 
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -211,6 +224,17 @@ Untuk eksperimen lanjutan *fine-tuning* **IndoT5** di lingkungan GPU (misalnya G
 ```powershell
 python ml/train_indot5_qg.py --model Wikidepia/IndoT5-base --epochs 3
 ```
+
+---
+
+## 🔄 CI/CD, Pengujian Otomatis & Riwayat Rilis
+
+Repositori ini menggunakan **GitHub Actions** (`.github/workflows/ci.yml`) yang berjalan otomatis pada setiap `push`, `pull_request`, dan tag rilis (`v*`):
+- **Backend Compile & Smoke Tests:** `compileall` + unit/integration test di [`tests/test_smoke.py`](tests/test_smoke.py) (autentikasi PBKDF2/JWT, Personalization Matrix IRT/Elo, parser jumlah soal `1–20`, SQLite sementara, dan endpoint `/api/health`).
+- **Frontend Type-Check & Build:** `tsc --noEmit` + `vite build` serta upload artefak `frontend-dist`.
+- **Docker Image Build Check:** memverifikasi `Dockerfile` produksi siap dijalankan di Railway/cloud container.
+
+Riwayat perubahan lengkap per versi tersedia di [`CHANGELOG.md`](CHANGELOG.md) (menggunakan standar *Semantic Versioning*: `v1.0.0`, `v1.1.0`).
 
 ---
 
